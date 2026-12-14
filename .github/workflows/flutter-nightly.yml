@@ -1,15 +1,97 @@
-name: Flutter Nightly Build
+name: Flutter Nightly Build (Windows x64 Only)
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
   workflow_dispatch:
 
+env:
+  RUST_VERSION: "1.75"
+  LLVM_VERSION: "15.0.6"
+  FLUTTER_VERSION: "3.24.5"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  VCPKG_CMAKE_VERSION: "4.3.0"
+  VERSION: "1.5.5"
+
 jobs:
-  run-flutter-nightly-build:
-    uses: ./.github/workflows/flutter-build.yml
-    secrets: inherit
+  generate-bridge:
+    uses: ./.github/workflows/bridge.yml
+    with:
+      use-cache: true
+
+  build-RustDeskTempTopMostWindow:
+    uses: ./.github/workflows/third-party-RustDeskTempTopMostWindow.yml
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          - {
+              target: windows-2022,
+              target_version: "2022",
+              platform: x64,
+            }
     with:
       upload-artifact: true
-      upload-tag: "nightly"
+      target: ${{ matrix.job.target }}
+      target_version: ${{ matrix.job.target_version }}
+      platform: ${{ matrix.job.platform }}
+      configuration: Release
+
+  build-windows-x64:
+    needs: [generate-bridge, build-RustDeskTempTopMostWindow]
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}-x86_64-pc-windows-msvc
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+
+      - name: Setup LLVM
+        uses: KyleMayes/install-llvm-action@v2
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      - name: Download Bridge Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: bridge-artifact
+          path: .
+
+      - name: Download TempTopMostWindow
+        uses: actions/download-artifact@v4
+        with:
+          pattern: RustDeskTempTopMostWindow*
+          merge-multiple: true
+          path: flutter/windows/runner
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          vcpkgJsonGlob: 'vcpkg.json'
+
+      - name: Build RustDesk (Windows x64)
+        env:
+          RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
+          RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
+          RUSTDESK_RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
+          RUSTDESK_RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
+          VCPKG_ROOT: ${{ env.VCPKG_ROOT }}
+        run: |
+          python build.py --portable --flutter --skip-hwcodec
+
+      - name: Upload Windows x64 Executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustdesk-windows-x86_64-incoming-only
+          path: |
+            flutter/build/windows/x64/runner/Release/*
+            *.exe
