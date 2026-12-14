@@ -30,6 +30,8 @@ jobs:
     with:
       upload-artifact: true
       target: ${{ matrix.job.target }}
+      platform: ${{ matrix.job.platform }}
+      configuration: Release
 
   build-windows-x64:
     needs: [generate-bridge, build-RustDeskTempTopMostWindow]
@@ -77,6 +79,8 @@ jobs:
         env:
           RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
           RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
+          RUSTDESK_RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
+          RUSTDESK_RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
           VCPKG_ROOT: ${{ env.VCPKG_ROOT }}
         run: |
           python build.py --portable --flutter --skip-hwcodec
