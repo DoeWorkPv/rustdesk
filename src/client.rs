@@ -4689,7 +4689,8 @@ pub async fn handle_hash(
         }
         // Incoming-only may connect out solely for a verified switch-back;
         // never fall through to password login, including on repeated hashes.
-        if config::is_incoming_only() {
+        //  diego  if config::is_incoming_only() {
+        if true {
             interface.msgbox("error", "Connection Error", "Incoming only mode", "");
             let mut misc = Misc::new();
             misc.set_close_reason(
