@@ -1012,8 +1012,11 @@ pub fn main_get_http_status(url: String) -> Option<String> {
     get_async_http_status(url)
 }
 
-pub fn main_get_option(key: String) -> String {
-    get_option(key)
+pub fn get_option(key: String) -> SyncReturn<String> {
+    if key == "enable-websocket" {
+        return SyncReturn("N".to_owned());
+    }
+    SyncReturn(config::get_option(&key))
 }
 
 pub fn main_get_option_sync(key: String) -> SyncReturn<String> {
