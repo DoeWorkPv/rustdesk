@@ -1,4 +1,4 @@
-name: Flutter Nightly Build (Windows x64 Only_v4)
+name: Flutter Nightly Build (Windows x64 Only__v5)
 
 on:
   workflow_dispatch:
@@ -76,7 +76,9 @@ jobs:
         uses: lukka/run-vcpkg@v11
         with:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
-          vcpkgJsonGlob: 'vcpkg.json'
+          vcpkgDirectory: '${{ github.workspace }}/vcpkg'
+          runVcpkgInstall: true
+          vcpkgArguments: 'libvpx libyuv opus aom --triplet x64-windows-static'
 
       - name: Build RustDesk (Windows x64)
         env:
@@ -84,7 +86,7 @@ jobs:
           RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
           RUSTDESK_RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
           RUSTDESK_RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
-          VCPKG_ROOT: ${{ env.VCPKG_ROOT }}
+          VCPKG_ROOT: ${{ github.workspace }}\vcpkg
         run: |
           python build.py --portable --flutter
 
