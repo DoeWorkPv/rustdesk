@@ -1,4 +1,4 @@
-name: Flutter Nightly Build (Windows x64 Only_v3)
+name: Flutter Nightly Build (Windows x64 Only_v4)
 
 on:
   workflow_dispatch:
@@ -86,7 +86,7 @@ jobs:
           RUSTDESK_RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
           VCPKG_ROOT: ${{ env.VCPKG_ROOT }}
         run: |
-          python build.py --portable --flutter --skip-hwcodec
+          python build.py --portable --flutter
 
       - name: Upload Windows x64 Executable
         uses: actions/upload-artifact@v7
