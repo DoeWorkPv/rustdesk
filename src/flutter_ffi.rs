@@ -1016,11 +1016,11 @@ pub fn get_option(key: String) -> SyncReturn<String> {
     if key == "enable-websocket" {
         return SyncReturn("N".to_owned());
     }
-    SyncReturn(config::get_option(&key))
+    SyncReturn(crate::ui_interface::get_option(&key))
 }
 
 pub fn main_get_option_sync(key: String) -> SyncReturn<String> {
-    SyncReturn(get_option(key))
+    get_option(key)
 }
 
 pub fn main_get_error() -> String {
