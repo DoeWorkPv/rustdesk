@@ -1,4 +1,4 @@
-name: Flutter Nightly Build (Windows x64 Only__v5)
+name: Flutter Nightly Build (Windows x64__v6)
 
 on:
   workflow_dispatch:
@@ -77,8 +77,10 @@ jobs:
         with:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
           vcpkgDirectory: '${{ github.workspace }}/vcpkg'
-          runVcpkgInstall: true
-          vcpkgArguments: 'libvpx libyuv opus aom --triplet x64-windows-static'
+
+      - name: Install vcpkg dependencies
+        run: |
+          .\vcpkg\vcpkg.exe install libvpx libyuv opus aom --triplet x64-windows-static
 
       - name: Build RustDesk (Windows x64)
         env:
