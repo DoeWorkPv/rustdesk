@@ -1023,6 +1023,10 @@ pub fn main_get_option_sync(key: String) -> SyncReturn<String> {
     get_option(key)
 }
 
+pub fn main_get_option(key: String) -> String {
+    get_option(key).0
+}
+
 pub fn main_get_error() -> String {
     get_error()
 }
